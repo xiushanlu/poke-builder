@@ -110,4 +110,8 @@ app.get('/api/shared-teams/:shareId', async (req, res) => {
     }
 })
 
-app.listen(3001, () => console.log('API on http://localhost:3001'))
+// Local dev: run the server on port 3001. On Vercel the app is exported and served as a function
+// (api/index.js), so it must not listen.
+if (!process.env.VERCEL) app.listen(3001, () => console.log('API on http://localhost:3001'))
+
+export default app
