@@ -13,7 +13,15 @@ const app = express() // makes the server
 app.use(cors()) // applies the cors func to every request to let the Vite app on another port call this server, called a middleware
 app.use(express.json()) // also a middleware, parses JSON bodies (POST, PUT) and puts it into req.body (otherwise req.body == undefined)
 
-app.get('/api/health', (req, res) => res.json({ ok: true })) // for GET requests to /api/health, run res.json({ ok: true })... req = request, res = reply (status 200)... 1:1 req:res
+app.get('/api/health', (req, res) => res.json({ ok: true }))
+
+// Keeps the free Supabase project awake (free projects pause after a week with no activity).
+// Called by a Vercel cron job (vercel.json) once a day; a tiny read is enough to count.
+app.get('/api/keepalive', async (req, res) => {
+    const { error } = await supabase.from('shared_teams').select('share_id').limit(1)
+    if (error) { console.error(error); return res.status(500).json({ ok: false }) }
+    res.json({ ok: true })
+}) // for GET requests to /api/health, run res.json({ ok: true })... req = request, res = reply (status 200)... 1:1 req:res
 
 app.get('/api/random-team', async (req, res) => {
     try {
